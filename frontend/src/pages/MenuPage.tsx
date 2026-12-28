@@ -16,10 +16,14 @@ export function MenuPage() {
   const { auth, cartItems, addToCart, changeQuantity } = useRestaurant()
   const navigate = useNavigate()
   const [categories, setCategories] = useState<MenuCategory[]>([])
+  const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
   const cartCount = cartItems.reduce((sum, line) => sum + line.quantity, 0)
   const cartTotal = cartItems.reduce((sum, line) => sum + Number(line.item.price) * line.quantity, 0)
+  const visibleCategories = selectedCategoryId === null
+    ? categories
+    : categories.filter((category) => category.id === selectedCategoryId)
 
   useEffect(() => {
     fetchData<MenuCategory[]>('/menu/')
@@ -39,10 +43,34 @@ export function MenuPage() {
         <span className="menu-heading-mark">✳</span>
       </div>
 
+      {!loading && !error && categories.length > 0 && (
+        <nav className="menu-category-filter" aria-label="Filter menu by category">
+          <button
+            type="button"
+            className={selectedCategoryId === null ? 'category-filter-button selected' : 'category-filter-button'}
+            aria-pressed={selectedCategoryId === null}
+            onClick={() => setSelectedCategoryId(null)}
+          >
+            All
+          </button>
+          {categories.map((category) => (
+            <button
+              type="button"
+              className={selectedCategoryId === category.id ? 'category-filter-button selected' : 'category-filter-button'}
+              aria-pressed={selectedCategoryId === category.id}
+              key={category.id}
+              onClick={() => setSelectedCategoryId(category.id)}
+            >
+              {category.name}
+            </button>
+          ))}
+        </nav>
+      )}
+
       {loading && <p className="message">Loading menu...</p>}
       {error && <p className="message error">{error}. Check that the backend is running.</p>}
 
-      {!loading && !error && categories.map((category) => (
+      {!loading && !error && visibleCategories.map((category) => (
         <section className="category" key={category.id}>
           <h2>{category.name}</h2>
           <div className="food-list">
@@ -86,13 +114,16 @@ function FoodCard({
   onAdd: () => void
   onChangeQuantity: (amount: number) => void
 }) {
-  const photo = foodPhotos[item.name.toLowerCase()] || 'photo-1540189549336-e6e99c3679fe'
+  const photo = foodPhotos[item.name.toLowerCase()]
+  const imageUrl = photo
+    ? `https://images.unsplash.com/${photo}?auto=format&fit=crop&w=700&q=80`
+    : '/cloche.avif'
 
   return (
     <article className="food-card">
       <img
         className="food-picture"
-        src={`https://images.unsplash.com/${photo}?auto=format&fit=crop&w=700&q=80`}
+        src={imageUrl}
         alt={item.name}
         loading="lazy"
       />

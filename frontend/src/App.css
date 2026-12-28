@@ -45,6 +45,10 @@ main { flex: 1; }
 .menu-heading h1 { margin: 7px 0; font: bold 31px Georgia, serif; }
 .menu-heading > div > p:last-child { margin: 0; color: #73746b; font-size: 13px; }
 .menu-heading-mark { padding-right: 10px; color: #68744e; font-size: 43px; }
+.menu-category-filter { display: flex; flex-wrap: wrap; gap: 9px; margin: 0 0 25px; }
+.category-filter-button { padding: 8px 14px; border: 1px solid #dedfd5; border-radius: 20px; background: white; color: #56584f; font-size: 12px; cursor: pointer; }
+.category-filter-button:hover { border-color: #9da58e; color: #465438; }
+.category-filter-button.selected { border-color: #596746; background: #596746; color: white; }
 .category { margin-top: 30px; }
 .category h2, .detail-card h2 { margin: 0 0 12px; font: bold 22px Georgia, serif; }
 .food-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
