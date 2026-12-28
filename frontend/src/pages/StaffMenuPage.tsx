@@ -82,14 +82,14 @@ export function StaffMenuPage({ token }: StaffMenuPageProps) {
   }
 
   async function changeAvailability(item: MenuItem) {
-    const path = item.is_available
-      ? `/staff/menu/${item.id}`
-      : `/staff/menu/${item.id}/restore`
-    const method = item.is_available ? 'DELETE' : 'PATCH'
+    const isAvailable = !item.is_available
 
     try {
-      await fetchData(path, token, { method })
-      setMessage(item.is_available ? 'Item is now unavailable.' : 'Item is available again.')
+      await fetchData(`/staff/menu/${item.id}/availability`, token, {
+        method: 'PATCH',
+        body: JSON.stringify({ is_available: isAvailable }),
+      })
+      setMessage(isAvailable ? 'Item is available again.' : 'Item is now unavailable.')
       setError('')
       setLoading(true)
       setRefreshCount((count) => count + 1)

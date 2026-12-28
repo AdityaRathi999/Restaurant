@@ -20,7 +20,7 @@ Set `VITE_API_URL` in `.env` if the backend is at a different address. See `.env
 - `/orders` loads `GET /orders/`.
 - `/orders/:id` loads `GET /orders/{id}`.
 - `/staff/orders` loads `GET /staff/orders` and lets staff advance order status.
-- `/staff/menu` loads and manages menu items and categories. Staff can add/edit items, mark them unavailable, or restore them.
+- `/staff/menu` loads and manages menu items and categories. Staff can add/edit items and use `PATCH /staff/menu/{id}/availability` to mark them unavailable or restore them.
 - `/login` signs in or registers an account.
 
 The cart and login state are shared through `src/context/RestaurantContext.tsx`. Signing out clears the cart. The app also signs out when an API request returns `401` or when the login is removed in another browser tab.

@@ -10,17 +10,8 @@ class MenuItemCreate(BaseModel):
     price: Decimal = Field(gt=0, max_digits=10, decimal_places=2)
     is_available: bool = True
 
-class MenuItemUpdate(BaseModel):
-    category_id: Optional[int] = None
-    name: Optional[str] = None
-    description: Optional[str] = None
-    price: Optional[Decimal] = Field(
-        default=None,
-        gt=0,
-        max_digits=10,
-        decimal_places=2
-    )
-    is_available: Optional[bool] = None
+class MenuItemAvailabilityUpdate(BaseModel):
+    is_available: bool
 
 class MenuItemResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)

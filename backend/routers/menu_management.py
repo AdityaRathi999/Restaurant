@@ -4,7 +4,12 @@ from typing import Annotated
 
 from db.database import get_db
 from models import MenuItem, Category, User
-from schemas.menu_item import CategoryWithItemsResponse, MenuItemCreate, MenuItemResponse
+from schemas.menu_item import (
+    CategoryWithItemsResponse,
+    MenuItemAvailabilityUpdate,
+    MenuItemCreate,
+    MenuItemResponse
+)
 from schemas.category import CategoryCreate, CategoryResponse
 from utils.auth import get_current_staff
 
@@ -80,9 +85,10 @@ def update_menu_item(
 
     return menu_item
 
-@router.delete("/{item_id}")
-def delete_menu_item(
+@router.patch("/{item_id}/availability", response_model=MenuItemResponse)
+def update_menu_item_availability(
     item_id: int,
+    data: MenuItemAvailabilityUpdate,
     staff: Annotated[User, Depends(get_current_staff)],
     db: Session = Depends(get_db)
 ):
@@ -93,30 +99,7 @@ def delete_menu_item(
     if not menu_item:
         raise HTTPException(404, "Menu item not found")
 
-    menu_item.is_available = False
-
-    db.commit()
-    db.refresh(menu_item)
-
-    return {"message": "Menu item deleted successfully"}
-
-@router.patch("/{item_id}/restore", response_model=MenuItemResponse)
-def restore_menu_item(
-    item_id: int,
-    staff: Annotated[User, Depends(get_current_staff)],
-    db: Session = Depends(get_db)
-):
-    menu_item = db.query(MenuItem).filter(
-        MenuItem.id == item_id
-    ).first()
-
-    if not menu_item:
-        raise HTTPException(404, "Menu item not found")
-
-    if menu_item.is_available:
-        raise HTTPException(400, "Menu item is already available")
-
-    menu_item.is_available = True
+    menu_item.is_available = data.is_available
 
     db.commit()
     db.refresh(menu_item)
